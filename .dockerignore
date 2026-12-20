@@ -4,6 +4,7 @@
 !cacher/package.json
 !cacher/package-lock.json
 !cacher/src/
+!cacher/engine-version.sh
 !cacher/pysmf/pysmf.py
 !cacher/pysmf/test_pysmf.py
 !cacher/pysmf/pyproject.toml

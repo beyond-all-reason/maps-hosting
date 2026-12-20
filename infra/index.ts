@@ -231,6 +231,11 @@ const cacherService = new gcp.cloudrun.Service("cacher-service", {
     name: "cacher",
     location: region,
     autogenerateRevisionName: true,
+    metadata: {
+        annotations: {
+            "run.googleapis.com/launch-stage": "BETA",
+        },
+    },
     template: {
         metadata: {
             annotations: {
@@ -246,7 +251,11 @@ const cacherService = new gcp.cloudrun.Service("cacher-service", {
             // the full 1 GiB container budget for a single map download + pysmf run.
             containerConcurrency: 1,
             containers: [{
+                sandboxLauncher: true,
                 envs: [{
+                    name: "SANDBOX_BIN",
+                    value: "/usr/local/gcp/bin/sandbox",
+                }, {
                     name: "CF_ACCOUNT_ID",
                     value: config.require("cloudflareAccountId"),
                 }, {

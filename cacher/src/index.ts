@@ -332,23 +332,36 @@ async function getSpringName(mapPath: string, opts?: {signal?: AbortSignal}): Pr
     return springname;
 }
 
-async function extract7zArchive(archive: string, dest: string, opts?: {signal?: AbortSignal}): Promise<void> {
-    await execFile('7z', ['x', archive, '-y', `-o${dest}`], { timeout: 60 * 1000, signal: opts?.signal });
-}
-
 async function getEngineVersion(archive: string, opts?: {signal?: AbortSignal}): Promise<string> {
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'engine-extract-'));
+    const sandboxBin = process.env.SANDBOX_BIN!;
+    const sandboxName = `engine-${crypto.randomBytes(8).toString('hex')}`;
+    const archiveDir = path.dirname(archive);
+    const scriptPath = path.resolve(import.meta.dirname, '../engine-version.sh');
+    const execOpts = { env: { PATH: process.env.PATH }, killSignal: 'SIGKILL' as const, maxBuffer: 64 * 1024 };
+    let stdout: string;
     try {
-        await extract7zArchive(archive, tmpDir, {signal: opts?.signal});
-        const { stdout } = await execFile(path.join(tmpDir, 'spring-dedicated'), ['-version'], { timeout: 2 * 1000, signal: opts?.signal });
-        const m = /.* version (?<version>.*) \(Dedicated\)/.exec(stdout.trim());
-        if (!m) {
-            throw lib.httpBadRequest(`The engine version string doesn't match expected pattern`);
-        }
-        return m.groups!.version;
-    } finally {
-        await fs.rm(tmpDir, { recursive: true });
+        ({ stdout } = await execFile(sandboxBin, [
+            'do',
+            '--stdin=false',
+            `--sandbox-name=${sandboxName}`,
+            `--mount=type=bind,src=${archiveDir},dst=${archiveDir},readonly`,
+            '--',
+            scriptPath,
+            archive,
+        ], { ...execOpts, timeout: 65 * 1000, signal: opts?.signal }));
+    } catch (e) {
+        await execFile(sandboxBin, ['delete', '--force', sandboxName], { ...execOpts, timeout: 5 * 1000 })
+            .catch(delErr => { if (delErr.code !== 1) console.error(`sandbox delete failed: ${delErr.message}`); });
+        if (opts?.signal?.aborted) throw e;
+        const err = e as child_process.ExecFileException & { stderr?: string };
+        throw new Error(`engine version failed: code=${err.code} signal=${err.signal} stderr=${JSON.stringify((err.stderr ?? '').trim().slice(0, 512))}`);
     }
+    const m = /^.* version (?<version>[\x20-\x7e]{1,100}) \(Dedicated\)$/.exec(stdout.trim());
+    if (!m) {
+        console.error(`unexpected engine version output: ${JSON.stringify(stdout.slice(0, 512))}`);
+        throw lib.httpBadRequest(`The engine version string doesn't match expected pattern`);
+    }
+    return m.groups!.version;
 }
 
 async function handleEngineUpload(req: Extract<lib.SyncRequest, {category: 'engine'}>, o?: {signal?: AbortSignal}) {
@@ -516,7 +529,8 @@ function main() {
         'CF_R2_ACCESS_KEY_SECRET',
         'CF_KV_NAMESPACE_ID',
         'CF_KV_API_TOKEN',
-        'PYSMF_PATH'
+        'PYSMF_PATH',
+        'SANDBOX_BIN',
     ]) {
         if (!process.env[env]) {
             throw new Error(`Required environment variable ${env} not set`);

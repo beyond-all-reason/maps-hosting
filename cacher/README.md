@@ -14,16 +14,19 @@ export CF_R2_ACCESS_KEY_SECRET=
 export CF_KV_NAMESPACE_ID=
 export CF_KV_API_TOKEN=
 export PYSMF_PATH=
+export SANDBOX_BIN=
 ```
 
 and source. `PYSMF_PATH` should point to the vendored `pysmf/pysmf.py`, with its
-dependencies installed, e.g.:
+dependencies installed, and `SANDBOX_BIN` can point to `./noop-sandbox.sh` for
+local runs (in Cloud Run it points to `/usr/local/gcp/bin/sandbox`), e.g.:
 
 ```
 uv venv --python /usr/bin/python3 --system-site-packages pysmf/.venv
 uv sync --project pysmf --locked --no-install-project --no-dev
 source pysmf/.venv/bin/activate
 export PYSMF_PATH="$PWD/pysmf/pysmf.py"
+export SANDBOX_BIN="$PWD/noop-sandbox.sh"
 ```
 
 Run app with `npm start`.

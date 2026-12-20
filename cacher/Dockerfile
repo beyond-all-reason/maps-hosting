@@ -13,6 +13,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY cacher/pysmf/pysmf.py cacher/pysmf/test_pysmf.py pysmf/
 COPY lib/package.json lib/index.ts /app/lib/
 COPY cacher/src src
+COPY cacher/engine-version.sh ./
 ENV PATH="/app/cacher/pysmf/.venv/bin:${PATH}"
 ENV PYSMF_PATH=/app/cacher/pysmf/pysmf.py
 USER node
