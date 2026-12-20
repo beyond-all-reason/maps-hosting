@@ -319,7 +319,7 @@ const cacheRequestsPolicy = new gcp.pubsub.TopicIAMPolicy("cache-requests-policy
             role: "roles/pubsub.publisher",
             members: [
                 pulumi.interpolate `serviceAccount:${fetcherWorker.email}`,
-                pulumi.interpolate `principalSet://iam.googleapis.com/${githubWorkloadIdentityPool.name}/attribute.repository/beyond-all-reason/RecoilEngine`
+                pulumi.interpolate `principal://iam.googleapis.com/${githubWorkloadIdentityPool.name}/subject/repo:beyond-all-reason@47949701/RecoilEngine@302315609:environment:release-deploy`,
             ]
         }]
     }).apply(p => p.policyData),
