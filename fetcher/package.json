@@ -13,13 +13,13 @@
   },
   "dependencies": {
     "geolib": "^4.0.2",
-    "jose": "^6.2.15"
+    "jose": "^6.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "^1.6.0",
-    "typescript": "7.0.2",
-    "vitest": "^5.1.0",
-    "wrangler": "^4.158.0"
+    "@cloudflare/vitest-plugin": "^1.13.0",
+    "typescript": "7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   },
   "allowScripts": {
     "esbuild": false,

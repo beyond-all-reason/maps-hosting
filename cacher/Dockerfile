@@ -4,7 +4,7 @@ RUN apt-get update \
  	python3-minimal python3-seccomp ca-certificates 7zip \
  && rm -rf /var/lib/apt/lists/*
 COPY cacher/pysmf/pyproject.toml cacher/pysmf/uv.lock /app/cacher/pysmf/
-RUN --mount=from=ghcr.io/astral-sh/uv:0.13.9,source=/uv,target=/usr/local/bin/uv \
+RUN --mount=from=ghcr.io/astral-sh/uv:0.14.0,source=/uv,target=/usr/local/bin/uv \
  uv venv --python /usr/bin/python3 --system-site-packages /app/cacher/pysmf/.venv \
  && uv sync --no-cache --project /app/cacher/pysmf --locked --no-install-project --no-dev
 WORKDIR /app/cacher
